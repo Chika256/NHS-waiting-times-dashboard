@@ -1,0 +1,3 @@
+- `portfolio/nhs-waiting-times.md` -> `Chika256.github.io/src/content/projects/nhs-waiting-times.md`
+- `portfolio/nhs-waiting-times.png` -> `Chika256.github.io/src/assets/projects/nhs-waiting-times.png`
+- Then commit and push the portfolio repo.

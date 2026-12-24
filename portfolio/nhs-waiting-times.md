@@ -1,0 +1,57 @@
+---
+title: "NHS Waiting Times Dashboard"
+summary: "Three years of NHS England waiting time data, cleaned with SQL, checked against official figures and shown in an interactive dashboard."
+stack: ["Python", "SQL", "DuckDB", "pandas", "Streamlit", "Plotly", "pytest", "GitHub Actions"]
+highlight: "Showed that more than half of the reported 7.0% fall in the NHS waiting list was missing data, not shorter queues"
+repo: "https://github.com/Chika256/NHS-waiting-times-dashboard"
+privateCode: false
+image: "../../assets/projects/nhs-waiting-times.png"
+imageAlt: "The NHS waiting times dashboard: filters, five headline measures and a line chart of patients within 18 weeks against the 92% standard."
+featured: false
+order: 10
+category: "data"
+---
+
+## Problem
+
+NHS England publishes waiting times every month, but each file has 121 columns and about 180,000 rows. Trusts merge, some stop sending data, and the rules changed part way through. A manager who wants to know whether waits are improving can easily draw the wrong conclusion.
+
+## What I built
+
+A pipeline and dashboard covering 36 months, from November 2023 to October 2026.
+
+- A Python script downloads the official files and records a checksum for each one.
+- Staged SQL models in DuckDB turn 6.6 million raw rows into tables for England, trusts and specialties.
+- A Streamlit dashboard filters by trust, specialty and measure.
+- A one-page findings report explains five results in plain English.
+- Tidy CSV files are ready for Power BI or Tableau.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A[NHS England files] --> B[Python ingest]
+    B --> C[(DuckDB)]
+    C --> D[SQL: staging, cleaned, metrics, marts]
+    D --> E[Streamlit dashboard]
+    D --> F[Findings report]
+    D --> G[Power BI or Tableau CSV]
+    D --> H{{Tests against published figures}}
+```
+
+## Hardest part
+
+Working out which changes were real. The reported waiting list fell by 7.0%, which looks like good news. But when a trust disappears from the data, it may have merged or it may have stopped submitting. I used the NHS organisation directory to tell the two apart: six trusts had merged, and six hospital trusts had stopped sending data. With NHS England's estimates for the missing trusts added back, the fall was only 2.9%.
+
+## Results
+
+- England totals, 18-week counts and 52-week counts match the published figures exactly in all 36 months.
+- The share of patients waiting 18 weeks or less rose from 58.3% to 65.8%, against a 92% standard.
+- Waits of more than a year fell by 68%, but have risen 23% since March 2026.
+- Only 1 of 129 NHS trusts with 5,000 or more people waiting met the standard in October 2026.
+
+## What I would do next
+
+- Add population estimates to show waiting rates per 1,000 people.
+- Group trusts by type, so specialist hospitals are compared with their peers.
+- Refresh the data automatically when NHS England publishes a new month.
