@@ -4,6 +4,7 @@ summary: "Three years of NHS England waiting time data, cleaned with SQL, checke
 stack: ["Python", "SQL", "DuckDB", "pandas", "Streamlit", "Plotly", "pytest", "GitHub Actions"]
 highlight: "Showed that more than half of the reported 7.0% fall in the NHS waiting list was missing data, not shorter queues"
 repo: "https://github.com/Chika256/NHS-waiting-times-dashboard"
+demo: "https://nhs-waiting-times-dashboard-chika.streamlit.app/"
 privateCode: false
 image: "../../assets/projects/nhs-waiting-times.png"
 imageAlt: "The NHS waiting times dashboard: filters, five headline measures and a line chart of patients within 18 weeks against the 92% standard."

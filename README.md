@@ -5,6 +5,8 @@
 Three years of NHS England waiting time data, cleaned with SQL, checked against the official figures and
 presented in an interactive dashboard.
 
+**[Open the live dashboard](https://nhs-waiting-times-dashboard-chika.streamlit.app/)**
+
 ![Dashboard showing the England trend and five headline measures](portfolio/nhs-waiting-times.png)
 
 ## Key findings
