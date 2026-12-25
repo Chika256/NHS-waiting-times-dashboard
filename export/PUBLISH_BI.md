@@ -32,13 +32,7 @@ and the trust files leave out independent providers.
 6. Add the text "Source: NHS England RTT statistics, Open Government Licence v3.0".
 7. Choose **File > Save to Tableau Public**. Copy the link from your profile.
 
-## Power BI Desktop (free, Windows)
+## Power BI
 
-1. Install Power BI Desktop from the Microsoft Store.
-2. Choose **Get data > Text/CSV** and load `trust_monthly.csv` and `trust_specialty_monthly.csv`.
-3. Add the measure above with **New measure**, and format it as a percentage.
-4. Build the same three visuals, with a slicer on `trust_name`.
-5. Save the `.pbix` file. **Publish to web** needs a work or school account, so for a personal portfolio you can
-   add the `.pbix` file and a screenshot to this repository instead.
-
-After publishing, add the link to the README and the tool to the `stack` line of `portfolio/nhs-waiting-times.md`.
+The report is already built: see [`powerbi`](../powerbi/README.md). **Publish to web** would give it a public link, but
+needs a work or school account.

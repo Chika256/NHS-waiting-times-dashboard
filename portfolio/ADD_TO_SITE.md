@@ -1,3 +1,4 @@
 - `portfolio/nhs-waiting-times.md` -> `Chika256.github.io/src/content/projects/nhs-waiting-times.md`
 - `portfolio/nhs-waiting-times.png` -> `Chika256.github.io/src/assets/projects/nhs-waiting-times.png`
+- `docs/powerbi/*.png` -> `Chika256.github.io/src/assets/projects/nhs-powerbi-*.png` (update the three image paths in the entry)
 - Then commit and push the portfolio repo.

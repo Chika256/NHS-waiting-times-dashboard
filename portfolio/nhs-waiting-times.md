@@ -1,7 +1,7 @@
 ---
 title: "NHS Waiting Times Dashboard"
 summary: "Three years of NHS England waiting time data, cleaned with SQL, checked against official figures and shown in an interactive dashboard."
-stack: ["Python", "SQL", "DuckDB", "pandas", "Streamlit", "Plotly", "pytest", "GitHub Actions"]
+stack: ["Python", "SQL", "DuckDB", "pandas", "Streamlit", "Power BI", "Plotly", "pytest", "GitHub Actions"]
 highlight: "Showed that more than half of the reported 7.0% fall in the NHS waiting list was missing data, not shorter queues"
 repo: "https://github.com/Chika256/NHS-waiting-times-dashboard"
 demo: "https://nhs-waiting-times-dashboard-chika.streamlit.app/"
@@ -25,7 +25,7 @@ A pipeline and dashboard covering 36 months, from November 2023 to October 2026.
 - Staged SQL models in DuckDB turn 6.6 million raw rows into tables for England, trusts and specialties.
 - A Streamlit dashboard filters by trust, specialty and measure.
 - A one-page findings report explains five results in plain English.
-- Tidy CSV files are ready for Power BI or Tableau.
+- A three-page Power BI report uses a star schema and DAX measures to compare England, trusts and specialties.
 
 ## Architecture
 
@@ -36,9 +36,21 @@ flowchart LR
     C --> D[SQL: staging, cleaned, metrics, marts]
     D --> E[Streamlit dashboard]
     D --> F[Findings report]
-    D --> G[Power BI or Tableau CSV]
+    D --> G[CSV exports] --> I[Power BI report]
     D --> H{{Tests against published figures}}
 ```
+
+## Power BI report
+
+The report answers three questions: is England improving, where are waits longest, and how is one trust doing? Each month is a snapshot of the same waiting list, so the DAX measures use the latest month instead of adding months together. They also recalculate percentages from the counts.
+
+![Power BI page for England, with four headline figures and three trend charts](../docs/powerbi/england.png)
+
+![Power BI page ranking NHS trusts by the share of patients waiting 18 weeks or less, with a table of figures](../docs/powerbi/trusts.png)
+
+![Power BI page for one trust, comparing its trend with England and ranking its specialties](../docs/powerbi/one-trust.png)
+
+[Download the Power BI file](https://github.com/Chika256/NHS-waiting-times-dashboard/raw/main/powerbi/nhs-waiting-times.pbix) to explore it in Power BI Desktop.
 
 ## Hardest part
 

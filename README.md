@@ -28,7 +28,8 @@ November 2023 to October 2026. Charts and caveats are in [FINDINGS.md](FINDINGS.
   change, and rankings of trusts and specialties.
 - Follows merged trusts under one code, and shows which trusts stopped submitting data.
 - Filters by trust, specialty and measure in a Streamlit dashboard.
-- Exports tidy CSV files for Power BI and Tableau Public.
+- Presents the same results in a three-page Power BI report.
+- Exports tidy CSV files for any other BI tool.
 
 ## How it works
 
@@ -42,7 +43,7 @@ flowchart LR
     E --> F[Metrics<br/>and marts]
     F --> G[Streamlit dashboard]
     F --> H[Notebook and findings]
-    F --> I[CSV for Power BI<br/>or Tableau]
+    F --> I[CSV exports] --> J[Power BI report]
     P[Published England series] --> T{{Tests}}
     F --> T
 ```
@@ -54,6 +55,17 @@ flowchart LR
 | Cleaned | `sql/02_cleaned.sql` | Map merged trusts, tidy names, turn 105 week columns into rows |
 | Metrics | `sql/03_metrics.sql` | Every measure defined once, for England, trusts and specialties |
 | Marts | `sql/04_marts.sql` | Tables for the dashboard, rankings and exports |
+
+## Power BI report
+
+The [`powerbi`](powerbi/README.md) folder holds the report as a `.pbix` file and as a text-based Power BI project.
+
+| England | Compare trusts | One trust |
+|---|---|---|
+| [![England page](docs/powerbi/england.png)](docs/powerbi/england.png) | [![Compare trusts page](docs/powerbi/trusts.png)](docs/powerbi/trusts.png) | [![One trust page](docs/powerbi/one-trust.png)](docs/powerbi/one-trust.png) |
+
+To explore it, [download the `.pbix` file](https://github.com/Chika256/NHS-waiting-times-dashboard/raw/main/powerbi/nhs-waiting-times.pbix)
+and open it in Power BI Desktop, which is free on Windows.
 
 ## Run it
 
@@ -94,10 +106,11 @@ CI runs both on every push. The tests check that:
 - percentages stay between 0 and 100, and specialties add up to their totals
 - the full pipeline runs on a small sample of real rows
 - the dashboard opens and responds to its filters
+- the Power BI model only loads columns that the CSV exports contain
 
 ## Tech stack
 
-Python, SQL, DuckDB, pandas, Streamlit, Plotly, Matplotlib, Jupyter, pytest, Ruff, GitHub Actions
+Python, SQL, DuckDB, pandas, Streamlit, Power BI, DAX, Plotly, Matplotlib, Jupyter, pytest, Ruff, GitHub Actions
 
 ## Data sources
 
