@@ -1,0 +1,19 @@
+model Model
+	culture: en-GB
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-GB
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Calendar
+ref table Trust
+ref table Specialty
+ref table 'Waiting list'
+ref table 'Trust percentiles'
+ref table England
+
+ref cultureInfo en-GB
+

@@ -1,0 +1,111 @@
+/// National figures. They match NHS England's published totals.
+table England
+	lineageTag: e91240c5-d6dd-4332-b555-fa427d684c62
+
+	/// Published waiting list at the end of the latest selected month.
+	measure 'England waiting' =
+			VAR LatestMonth = MAX ( Calendar[Month] )
+			RETURN
+			    CALCULATE ( SUM ( England[waiting] ), Calendar[Month] = LatestMonth )
+		formatString: #,0
+		lineageTag: 50fa3300-e9eb-4f7a-bbc7-78e7be1d6f0e
+
+	/// Waiting list including NHS England's estimates for trusts that did not submit data.
+	measure 'England waiting with estimates' =
+			VAR LatestMonth = MAX ( Calendar[Month] )
+			RETURN
+			    CALCULATE ( SUM ( England[waiting_with_estimates] ), Calendar[Month] = LatestMonth )
+		formatString: #,0
+		lineageTag: d02c0786-ab40-4cde-bfdf-df815daa9825
+
+	/// Patients in England who have waited more than 52 weeks.
+	measure 'England over 52 weeks' =
+			VAR LatestMonth = MAX ( Calendar[Month] )
+			RETURN
+			    CALCULATE ( SUM ( England[over_52_weeks] ), Calendar[Month] = LatestMonth )
+		formatString: #,0
+		lineageTag: 88b33349-463c-4154-832c-05f09a9abb3d
+
+	/// Share of patients in England waiting 18 weeks or less.
+	measure 'England within 18 weeks %' = DIVIDE ( [England within 18 weeks], [England waiting] )
+		formatString: 0.0%
+		lineageTag: 52f8b6a9-601a-43b8-82a0-872962120779
+
+	/// Patients in England who have waited 18 weeks or less.
+	measure 'England within 18 weeks' =
+			VAR LatestMonth = MAX ( Calendar[Month] )
+			RETURN
+			    CALCULATE ( SUM ( England[within_18_weeks] ), Calendar[Month] = LatestMonth )
+		formatString: #,0
+		lineageTag: af7ffea6-8db9-4135-ab3b-7496184db8c4
+
+	/// Half of patients in England have waited less than this.
+	measure 'England median wait (weeks)' =
+			VAR LatestMonth = MAX ( Calendar[Month] )
+			RETURN
+			    CALCULATE ( SUM ( England[median_weeks] ), Calendar[Month] = LatestMonth )
+		formatString: 0.0
+		lineageTag: fc5c1aab-8c82-456b-8fe1-9e23ee8ae4bd
+
+	/// Change against the same month a year earlier.
+	measure 'England over 52 weeks change on year' =
+			VAR YearAgo = EDATE ( MAX ( Calendar[Month] ), -12 )
+			VAR Before = CALCULATE ( [England over 52 weeks], Calendar[Month] = YearAgo )
+			RETURN
+			    IF ( NOT ISBLANK ( Before ), [England over 52 weeks] - Before )
+		formatString: +#,0;-#,0;0
+		lineageTag: c39f22f2-f2fb-4ed6-87c6-feb826f363c3
+
+	column month
+		dataType: dateTime
+		isHidden
+		lineageTag: a09f38a3-43dd-487d-89cc-820220e91e53
+		summarizeBy: none
+		sourceColumn: month
+
+	column waiting
+		dataType: int64
+		isHidden
+		lineageTag: 77921802-7be2-4978-acc2-7225ddfe18f0
+		summarizeBy: none
+		sourceColumn: waiting
+
+	column within_18_weeks
+		dataType: int64
+		isHidden
+		lineageTag: 35acf5ac-f4cf-472d-8a5a-292e164045e8
+		summarizeBy: none
+		sourceColumn: within_18_weeks
+
+	column over_52_weeks
+		dataType: int64
+		isHidden
+		lineageTag: 9e5acdb0-97a7-47c5-88d1-dc9512a64f27
+		summarizeBy: none
+		sourceColumn: over_52_weeks
+
+	column median_weeks
+		dataType: double
+		isHidden
+		lineageTag: e5e9a2ab-842a-489f-8e6e-d3a0bee9fa95
+		summarizeBy: none
+		sourceColumn: median_weeks
+
+	column waiting_with_estimates
+		dataType: int64
+		isHidden
+		lineageTag: 908697b0-2041-4091-948c-84385073400a
+		summarizeBy: none
+		sourceColumn: waiting_with_estimates
+
+	partition England = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(ExportUrl, [RelativePath="england_monthly.csv"]), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Columns = Table.SelectColumns(Headers, {"month", "waiting", "within_18_weeks", "over_52_weeks", "median_weeks", "waiting_with_estimates"}),
+				    Typed = Table.TransformColumnTypes(Columns, {{"month", type date}, {"waiting", Int64.Type}, {"within_18_weeks", Int64.Type}, {"over_52_weeks", Int64.Type}, {"median_weeks", type number}, {"waiting_with_estimates", Int64.Type}}, "en-GB")
+				in
+				    Typed
+

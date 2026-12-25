@@ -1,0 +1,38 @@
+/// One row per month, from November 2023 to October 2026.
+table Calendar
+	lineageTag: 08f98675-f3ab-40d8-9967-0cedf46ca991
+	dataCategory: Time
+
+	/// NHS standard: 92% of patients waiting 18 weeks or less.
+	measure Target = 0.92
+		formatString: 0%
+		lineageTag: 90f5c30a-b769-4b9d-80d8-dd2670235698
+
+	column Month
+		dataType: dateTime
+		isKey
+		formatString: mmm yyyy
+		lineageTag: abc3b6b2-52b1-41a2-8b60-43824cc949aa
+		summarizeBy: none
+		sourceColumn: Month
+
+	column 'Month name'
+		dataType: string
+		lineageTag: 558e05ac-ec9f-48a6-99c9-8536ba9a7134
+		summarizeBy: none
+		sourceColumn: Month name
+		sortByColumn: Month
+
+	partition Calendar = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(ExportUrl, [RelativePath="england_monthly.csv"]), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Columns = Table.SelectColumns(Headers, {"month"}),
+				    Typed = Table.TransformColumnTypes(Columns, {{"month", type date}}, "en-GB"),
+				    Renamed = Table.RenameColumns(Typed, {{"month", "Month"}}),
+				    Named = Table.AddColumn(Renamed, "Month name", each Date.ToText([Month], [Format="MMM yyyy", Culture="en-GB"]), type text)
+				in
+				    Named
+

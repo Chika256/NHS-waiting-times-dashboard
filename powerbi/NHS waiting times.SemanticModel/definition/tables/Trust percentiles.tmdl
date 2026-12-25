@@ -1,0 +1,83 @@
+/// Median and 92nd percentile wait for each trust, all specialties together.
+table 'Trust percentiles'
+	lineageTag: a767d4ac-2c82-4a94-8262-d5353694a1f3
+
+	/// Half of patients have waited less than this.
+	measure 'Median wait (weeks)' =
+			-- A percentile cannot be added or averaged, so it needs one trust and one month.
+			VAR LatestMonth = MAX ( Calendar[Month] )
+			VAR AllSpecialties = NOT ISCROSSFILTERED ( Specialty[Specialty] )
+			RETURN
+			    IF (
+			        HASONEVALUE ( Trust[Trust code] ),
+			        IF (
+			            AllSpecialties,
+			            CALCULATE ( MAX ( 'Trust percentiles'[median_weeks] ), Calendar[Month] = LatestMonth ),
+			            IF (
+			                HASONEVALUE ( Specialty[Specialty] ),
+			                CALCULATE ( MAX ( 'Waiting list'[median_weeks] ), Calendar[Month] = LatestMonth )
+			            )
+			        )
+			    )
+		formatString: 0.0
+		lineageTag: a165c56a-8c90-4867-9a17-4ab4af2bf4eb
+
+	/// 92% of patients have waited less than this.
+	measure '92nd percentile wait (weeks)' =
+			-- A percentile cannot be added or averaged, so it needs one trust and one month.
+			VAR LatestMonth = MAX ( Calendar[Month] )
+			VAR AllSpecialties = NOT ISCROSSFILTERED ( Specialty[Specialty] )
+			RETURN
+			    IF (
+			        HASONEVALUE ( Trust[Trust code] ),
+			        IF (
+			            AllSpecialties,
+			            CALCULATE ( MAX ( 'Trust percentiles'[p92_weeks] ), Calendar[Month] = LatestMonth ),
+			            IF (
+			                HASONEVALUE ( Specialty[Specialty] ),
+			                CALCULATE ( MAX ( 'Waiting list'[p92_weeks] ), Calendar[Month] = LatestMonth )
+			            )
+			        )
+			    )
+		formatString: 0.0
+		lineageTag: e10760dd-29c3-41a3-9bfe-80bab4717ce2
+
+	column month
+		dataType: dateTime
+		isHidden
+		lineageTag: 9d31f860-2c40-4584-9e76-f27f3e07d579
+		summarizeBy: none
+		sourceColumn: month
+
+	column trust_code
+		dataType: string
+		isHidden
+		lineageTag: c8833717-3924-4393-a260-43f8a6195dd2
+		summarizeBy: none
+		sourceColumn: trust_code
+
+	column median_weeks
+		dataType: double
+		isHidden
+		lineageTag: 305b7145-844b-4752-a3a4-cc68ef7b6b58
+		summarizeBy: none
+		sourceColumn: median_weeks
+
+	column p92_weeks
+		dataType: double
+		isHidden
+		lineageTag: faab854a-ba97-4632-994b-fa397358e9e1
+		summarizeBy: none
+		sourceColumn: p92_weeks
+
+	partition 'Trust percentiles' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(ExportUrl, [RelativePath="trust_monthly.csv"]), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Columns = Table.SelectColumns(Headers, {"month", "trust_code", "median_weeks", "p92_weeks"}),
+				    Typed = Table.TransformColumnTypes(Columns, {{"month", type date}, {"trust_code", type text}, {"median_weeks", type number}, {"p92_weeks", type number}}, "en-GB")
+				in
+				    Typed
+

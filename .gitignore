@@ -7,3 +7,5 @@ data/raw/
 *.duckdb
 *.duckdb.wal
 data/parquet/
+# Power BI settings and cached data for one computer
+powerbi/**/.pbi/

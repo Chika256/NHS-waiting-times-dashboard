@@ -1,0 +1,31 @@
+/// One row per NHS trust. Merged trusts already carry their successor's code.
+table Trust
+	lineageTag: 26485bc7-a007-4d01-90f0-c17973a50b58
+
+	column 'Trust code'
+		dataType: string
+		isKey
+		lineageTag: bfbc22e6-e83a-4a25-93b2-581a9c627c81
+		summarizeBy: none
+		sourceColumn: Trust code
+
+	column Trust
+		dataType: string
+		lineageTag: 20999fbb-7406-4398-b99a-2235d0a78cd0
+		summarizeBy: none
+		sourceColumn: Trust
+
+	partition Trust = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(ExportUrl, [RelativePath="trust_monthly.csv"]), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Columns = Table.SelectColumns(Headers, {"trust_code", "trust_name"}),
+				    Typed = Table.TransformColumnTypes(Columns, {{"trust_code", type text}, {"trust_name", type text}}, "en-GB"),
+				    Unique = Table.Distinct(Typed, {"trust_code"}),
+				    Short = Table.TransformColumns(Unique, {{"trust_name", each Text.Trim(Text.Replace(Text.Replace(_, "NHS Foundation Trust", ""), "NHS Trust", "")), type text}}),
+				    Renamed = Table.RenameColumns(Short, {{"trust_code", "Trust code"}, {"trust_name", "Trust"}})
+				in
+				    Renamed
+

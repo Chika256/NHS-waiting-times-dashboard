@@ -1,0 +1,129 @@
+/// Patients waiting by month, trust and specialty. Counts are month-end snapshots, so they never add up across months.
+table 'Waiting list'
+	lineageTag: deba13f4-8301-459c-acf6-faa9fb047b1f
+
+	/// Patients waiting at the end of the latest selected month.
+	measure 'Patients waiting' =
+			VAR LatestMonth = MAX ( Calendar[Month] )
+			RETURN
+			    CALCULATE ( SUM ( 'Waiting list'[waiting] ), Calendar[Month] = LatestMonth )
+		formatString: #,0
+		lineageTag: 4c749dbd-a8d9-4d4f-93c1-1b237d88201b
+
+	/// Patients who have waited 18 weeks or less.
+	measure 'Within 18 weeks' =
+			VAR LatestMonth = MAX ( Calendar[Month] )
+			RETURN
+			    CALCULATE ( SUM ( 'Waiting list'[within_18_weeks] ), Calendar[Month] = LatestMonth )
+		formatString: #,0
+		lineageTag: 990b2ab6-12b9-46e6-a028-6c69173c8d7a
+
+	/// Patients who have waited more than 52 weeks.
+	measure 'Over 52 weeks' =
+			VAR LatestMonth = MAX ( Calendar[Month] )
+			RETURN
+			    CALCULATE ( SUM ( 'Waiting list'[over_52_weeks] ), Calendar[Month] = LatestMonth )
+		formatString: #,0
+		lineageTag: 15038ec2-4c6c-4e5b-b8f1-47608f61973d
+
+	/// Share waiting 18 weeks or less, always recalculated from counts.
+	measure 'Within 18 weeks %' = DIVIDE ( [Within 18 weeks], [Patients waiting] )
+		formatString: 0.0%
+		lineageTag: c84f81ad-3b2b-421a-aed4-b267c6840b99
+
+	/// Within 18 weeks % for trusts with a large enough list to compare.
+	measure 'Compared trusts %' =
+			-- Small lists swing widely, so they are left out of the ranking.
+			VAR MinimumList = IF ( ISFILTERED ( Specialty[Specialty] ), 500, 5000 )
+			RETURN
+			    IF ( [Patients waiting] >= MinimumList, [Within 18 weeks %] )
+		formatString: 0.0%
+		lineageTag: a49ee5b5-3c1a-44b3-b1a9-1cad012c5448
+
+	/// Number of trusts in the ranking.
+	measure 'Trusts compared' = COUNTROWS ( FILTER ( VALUES ( Trust[Trust code] ), NOT ISBLANK ( [Compared trusts %] ) ) )
+		formatString: #,0
+		lineageTag: d830e4c1-bfdf-424d-b51f-5e7cfff64121
+
+	/// Compared trusts at or above the 92% standard.
+	measure 'Trusts meeting standard' = COUNTROWS ( FILTER ( VALUES ( Trust[Trust code] ), [Compared trusts %] >= [Target] ) ) + 0
+		formatString: #,0
+		lineageTag: fe0678a6-2fd9-4113-a607-929cc4ce636a
+
+	/// Lowest result among compared trusts.
+	measure 'Lowest trust %' = MINX ( VALUES ( Trust[Trust code] ), [Compared trusts %] )
+		formatString: 0.0%
+		lineageTag: 12862600-d5de-49da-bad4-9153f08c578e
+
+	/// Highest result among compared trusts.
+	measure 'Highest trust %' = MAXX ( VALUES ( Trust[Trust code] ), [Compared trusts %] )
+		formatString: 0.0%
+		lineageTag: 15a38b35-598f-40e8-8a33-2ec60be37d50
+
+	column month
+		dataType: dateTime
+		isHidden
+		lineageTag: 5c1847d6-0c50-4b61-8bc8-8ee4ae1d2ad1
+		summarizeBy: none
+		sourceColumn: month
+
+	column trust_code
+		dataType: string
+		isHidden
+		lineageTag: 4661d4fe-199e-457a-bca3-2e4adf665643
+		summarizeBy: none
+		sourceColumn: trust_code
+
+	column specialty_name
+		dataType: string
+		isHidden
+		lineageTag: 069efc4a-e5b1-48ad-ac30-9e56cee0cffc
+		summarizeBy: none
+		sourceColumn: specialty_name
+
+	column waiting
+		dataType: int64
+		isHidden
+		lineageTag: 521f864b-935e-4ad2-bd77-861b56260029
+		summarizeBy: none
+		sourceColumn: waiting
+
+	column within_18_weeks
+		dataType: int64
+		isHidden
+		lineageTag: 7272c40a-a0db-4f21-9327-cbe4edc94a38
+		summarizeBy: none
+		sourceColumn: within_18_weeks
+
+	column over_52_weeks
+		dataType: int64
+		isHidden
+		lineageTag: e95e5036-b72c-4393-951a-141a28d471f0
+		summarizeBy: none
+		sourceColumn: over_52_weeks
+
+	column median_weeks
+		dataType: double
+		isHidden
+		lineageTag: 8682446a-a9af-4872-91ba-8a46e94569f7
+		summarizeBy: none
+		sourceColumn: median_weeks
+
+	column p92_weeks
+		dataType: double
+		isHidden
+		lineageTag: 18f6a033-6e58-4b39-a555-e7dc9009b906
+		summarizeBy: none
+		sourceColumn: p92_weeks
+
+	partition 'Waiting list' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(ExportUrl, [RelativePath="trust_specialty_monthly.csv"]), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Columns = Table.SelectColumns(Headers, {"month", "trust_code", "specialty_name", "waiting", "within_18_weeks", "over_52_weeks", "median_weeks", "p92_weeks"}),
+				    Typed = Table.TransformColumnTypes(Columns, {{"month", type date}, {"trust_code", type text}, {"specialty_name", type text}, {"waiting", Int64.Type}, {"within_18_weeks", Int64.Type}, {"over_52_weeks", Int64.Type}, {"median_weeks", type number}, {"p92_weeks", type number}}, "en-GB")
+				in
+				    Typed
+

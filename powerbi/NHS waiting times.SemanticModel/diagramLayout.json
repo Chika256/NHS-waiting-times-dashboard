@@ -1,0 +1,100 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 892.701624907178,
+            "y": 235.75118913351679
+          },
+          "nodeIndex": "England",
+          "nodeLineageTag": "e91240c5-d6dd-4332-b555-fa427d684c62",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 599.53632776838072,
+            "y": -50
+          },
+          "nodeIndex": "Trust percentiles",
+          "nodeLineageTag": "a767d4ac-2c82-4a94-8262-d5353694a1f3",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 312.39548061608741,
+            "y": 407.07319178257131
+          },
+          "nodeIndex": "Waiting list",
+          "nodeLineageTag": "deba13f4-8301-459c-acf6-faa9fb047b1f",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 601.544610693921,
+            "y": 266.40947340928437
+          },
+          "nodeIndex": "Calendar",
+          "nodeLineageTag": "08f98675-f3ab-40d8-9967-0cedf46ca991",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 463.88413742245427,
+            "y": 759.52453403518825
+          },
+          "nodeIndex": "Specialty",
+          "nodeLineageTag": "b25d8ba3-e497-4169-bd68-82b70a95c5cc",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 222.03576577384115
+          },
+          "nodeIndex": "Trust",
+          "nodeLineageTag": "26485bc7-a007-4d01-90f0-c17973a50b58",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

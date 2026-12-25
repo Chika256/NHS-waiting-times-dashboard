@@ -1,0 +1,4 @@
+/// Folder that holds the exported CSV files. Change it to a new address to load another copy.
+expression ExportUrl = "https://raw.githubusercontent.com/Chika256/NHS-waiting-times-dashboard/main/export/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 105f4e7a-ca80-4d15-9497-fe368458d5bf
+

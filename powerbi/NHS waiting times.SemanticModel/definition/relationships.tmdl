@@ -1,0 +1,24 @@
+relationship 346ed152-e5c3-5004-9ba1-612d7cf5d6da
+	fromColumn: 'Waiting list'.month
+	toColumn: Calendar.Month
+
+relationship 75534842-e448-50dc-8e09-e3a8c49989ff
+	fromColumn: 'Waiting list'.trust_code
+	toColumn: Trust.'Trust code'
+
+relationship ef280c79-235b-5e74-9196-ac4279903805
+	fromColumn: 'Waiting list'.specialty_name
+	toColumn: Specialty.Specialty
+
+relationship 32ff70ae-d378-59f9-99f2-9cd54caa8d7d
+	fromColumn: 'Trust percentiles'.month
+	toColumn: Calendar.Month
+
+relationship 2c92b56c-be4a-57e3-95c7-7402c8efd02c
+	fromColumn: 'Trust percentiles'.trust_code
+	toColumn: Trust.'Trust code'
+
+relationship 2ecca9b1-333c-5e00-a181-38cb2d6c998a
+	fromColumn: England.month
+	toColumn: Calendar.Month
+

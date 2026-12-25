@@ -1,0 +1,24 @@
+/// One row per treatment specialty.
+table Specialty
+	lineageTag: b25d8ba3-e497-4169-bd68-82b70a95c5cc
+
+	column Specialty
+		dataType: string
+		isKey
+		lineageTag: 202fa28d-6f9b-4ca3-82e2-441d74e68bb8
+		summarizeBy: none
+		sourceColumn: Specialty
+
+	partition Specialty = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(ExportUrl, [RelativePath="trust_specialty_monthly.csv"]), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Columns = Table.SelectColumns(Headers, {"specialty_name"}),
+				    Typed = Table.TransformColumnTypes(Columns, {{"specialty_name", type text}}, "en-GB"),
+				    Unique = Table.Distinct(Typed),
+				    Renamed = Table.RenameColumns(Unique, {{"specialty_name", "Specialty"}})
+				in
+				    Renamed
+
